@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="description" content="Trading Journal by sujal: free trading journal to record daily trades, profit and loss, mood, lessons and mistakes.">
+<title>Trading Journal by sujal</title>
+<meta name="claude:search" content="A trading journal for logging daily profit and loss, trade count and notes. Shows net P&L, win rate, a running P&L line and a history list, like a day book for traders.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Playfair+Display:wght@700&display=swap">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#eef0f5;--card:#fff;--ink:#141b33;--mute:#626b84;--line:#dde0ea;--gold:#8a6520;--up:#08775a;--down:#b83250;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a0f22;--card:#141b35;--ink:#eef0fa;--mute:#97a0bf;--line:#273052;--gold:#e2bd73;--up:#48d3a4;--down:#ff7f98;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0a0f22;--card:#141b35;--ink:#eef0fa;--mute:#97a0bf;--line:#273052;--gold:#e2bd73;--up:#48d3a4;--down:#ff7f98;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif}
+main{max-width:28rem;margin:auto;padding:1.25rem 1.1rem 6.5rem}
+h1{font-size:1.15rem;margin:0 0 1rem}h2{font-size:1rem;margin:1.5rem 0 .6rem}
+.hero{background:linear-gradient(145deg,#232e5c,#101630);color:#fff;border:1px solid #e2bd7366;border-radius:24px;padding:1.5rem}
+#net{font-size:2.5rem;font-weight:800;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.hero .up{color:#5fe0b4}.hero .down{color:#ff93a8}.hero .mute{color:#c3c9e4}
+.mute{color:var(--mute);font-size:.85rem}.up{color:var(--up)}.down{color:var(--down)}
+svg{width:100%;height:150px;background:var(--card);border-radius:20px;padding:.5rem}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+label{font-size:.82rem;color:var(--mute);display:block;min-width:0}.w{grid-column:1/-1}
+input,textarea,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.75rem;width:100%;min-width:0}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button{cursor:pointer;width:auto}#save{width:100%;background:#e2bd73;color:#141b33;border:0;font-weight:800;padding:.95rem}
+ul{list-style:none;padding:0;margin:0}
+li{display:flex;align-items:center;gap:.7rem;background:var(--card);border-radius:18px;padding:.8rem 1rem;margin-bottom:.6rem}
+li>div{flex:1;min-width:0;overflow-wrap:anywhere;font-size:.85rem}
+#msg{margin-top:.8rem}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-top:.8rem}
+.tiles div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:.7rem;font-size:.75rem;color:var(--mute);min-width:0}
+.tiles b{display:block;font-size:.95rem;color:var(--ink);overflow-wrap:anywhere}
+#cal{display:grid;grid-template-columns:repeat(7,1fr);gap:.3rem;background:var(--card);border-radius:20px;padding:.8rem;text-align:center;font-size:.8rem}
+#cal span{padding:.45rem 0;border-radius:10px}#cal .entry{border-radius:50%;background:var(--line);aspect-ratio:1;width:100%;max-width:2.6rem;justify-self:center;display:grid;place-items:center;padding:0}#cal .up{background:var(--up);color:var(--card);font-weight:800}#cal .down{background:var(--down);color:var(--card);font-weight:800}
+.side{display:flex;gap:.6rem}.side button{flex:1;font-weight:800}
+.side [aria-pressed=true]{color:var(--card);border-color:transparent;background:var(--up)}.side #loss[aria-pressed=true]{background:var(--down)}
+li button{padding:.35rem .9rem;font-size:.75rem;border-radius:99px}
+#list li.ticket{display:block;padding:0;overflow:hidden;border:1px solid var(--line);border-left:6px solid var(--up)}#list li.ticket.l{border-left-color:var(--down)}
+.head{display:flex;justify-content:space-between;align-items:center;padding:.8rem 1rem;border-bottom:2px dashed var(--line);font-size:1.4rem}
+.when{display:flex;align-items:baseline;gap:.4rem}.when span{font-size:.8rem;color:var(--mute)}
+.ticket .body{padding:.7rem 1rem 0}.ticket p{margin:.35rem 0;white-space:pre-wrap}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem}.chips span{border:1px solid var(--gold);color:var(--gold);border-radius:99px;padding:.1rem .6rem;font-size:.75rem;font-weight:600}
+.foot{display:flex;justify-content:flex-end;gap:.5rem;padding:.6rem 1rem .8rem}
+.moods{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.75rem;width:100%}.moods button{width:100%;font-weight:600;font-size:.9rem}.moods [aria-pressed=true]{background:#e2bd73;color:#141b33;border-color:transparent}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:.4rem;background:var(--card);border-top:1px solid var(--line);padding:.7rem .7rem calc(.7rem + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;max-width:9rem;border:0;color:var(--mute);font-weight:600}
+nav button[aria-current=page]{background:var(--ink);color:var(--bg)}
+:root:root:root{--bg:#f6f7fb;--card:#fff;--ink:#121a2f;--mute:#626b80;--line:#e3e6ef;--gold:#8a671c;--up:#0e9f6e;--down:#e5546c;color-scheme:light}
+body{background:linear-gradient(180deg,#fff,#eef1f8) fixed,#f6f7fb}
+h1,.when strong{font-family:'Playfair Display',Georgia,serif}
+h1{color:var(--gold);font-size:1.6rem}h2{color:var(--gold)}
+.hero{background:#fff;color:var(--ink);border:1px solid var(--line);border-top:4px solid #c9a04a;box-shadow:0 14px 34px #1b2a5a1a}
+.hero .up{color:var(--up)}.hero .down{color:var(--down)}
+.hero .mute{color:var(--mute)}
+.tiles div,svg,#cal,#list li.ticket{border:1px solid var(--line);box-shadow:0 8px 22px #1b2a5a12}
+#list li.ticket{border-left:6px solid var(--up)}#list li.ticket.l{border-left-color:var(--down)}
+#save,nav button[aria-current=page]{background:linear-gradient(135deg,#f5dc9a,#c99b45);color:#1b1505}
+nav{background:#fffffff2;box-shadow:0 -6px 20px #1b2a5a12}
+.strike{display:grid;grid-template-columns:1fr 5.5rem 1fr;gap:.4rem;align-items:center;text-align:center;margin-top:.35rem}.strike button{width:100%;padding:.4rem;font-weight:800}.strike.atm b{color:var(--gold);border:1px solid var(--gold);border-radius:99px}
+.strike [aria-pressed=true]{background:#c99b45;color:#1b1505;border-color:transparent}
+.oc{background:#fff;color:#121a2f;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.oc .strike{grid-template-columns:1fr 1fr 1fr;gap:0;margin:0;border-bottom:1px solid #e3e6ef}
+.oc .strike>*{padding:.75rem .2rem;align-self:stretch}.oc .strike b{background:#e9ecfd}
+.oc button{border:0;border-radius:0;background:#fff;color:#4356c9;font-weight:600}
+.oc .above .PE,.oc .below .CE{background:#fff6e8}
+.oc .strike [aria-pressed=true]{background:#4356c9;color:#fff}
+.atmline{border-top:2px solid #067a57;text-align:center;height:0;position:relative;z-index:1}.atmline span{position:relative;top:-.85rem;background:#e6f6ee;color:#067a57;border-radius:99px;padding:.1rem .7rem;font-size:.75rem;font-weight:800}
+</style>
+<main>
+<h1>Trading Journal by sujal</h1>
+<section data-v="home">
+<div class="hero"><div class="mute">Total net P&amp;L</div>
+<div id="net">₹0</div>
+<div class="mute" id="stats">No entries yet</div></div>
+<div class="tiles"><div>This month<b id="month">₹0</b></div><div>Average day<b id="avg">₹0</b></div><div>Profit factor<b id="pf">–</b></div></div>
+<h2 id="mname">Calendar</h2>
+<div class="side" style="margin-bottom:.6rem"><select id="cm" aria-label="Month"></select><select id="cy" aria-label="Year"></select></div>
+<div id="cal"></div>
+<h2>Running P&amp;L</h2>
+<svg id="chart" viewBox="0 0 300 100" preserveAspectRatio="none" role="img" aria-label="Running profit and loss"></svg>
+<div class="mute" id="tip" role="status"></div>
+</section>
+<section data-v="add" hidden>
+<h2>Trade entry</h2>
+<div class="g">
+<label>Date<input type="date" id="date"></label>
+<div class="w side"><button id="profit" aria-pressed="true">Profit</button><button id="loss" aria-pressed="false">Loss</button></div>
+<label>Amount (₹)<input type="number" inputmode="decimal" id="pnl" step="any" min="0" placeholder="500"></label>
+<label hidden>Number of trades<input type="number" id="trades" min="0"></label>
+
+<label class="w">Select index<select id="index"><option value="">Select index</option><optgroup label="Nifty (NSE)"><option>Nifty 50</option><option>Nifty Bank</option><option>Nifty Financial Services</option><option>Nifty Midcap Select</option><option>Nifty Next 50</option></optgroup><optgroup label="Sensex (BSE)"><option>Sensex</option><option>Sensex 50</option><option>Bankex</option></optgroup><option>Other</option></select></label>
+<label class="w" id="otherbox" hidden>Index ka naam likhein<input id="other" placeholder="Jaise Crude Oil, Gold, Reliance"></label>
+<div class="w g" id="chain" hidden><label>Premium name<input id="spot" placeholder="Jaise 25500"></label><label>Premium price (₹)<input type="number" inputmode="decimal" id="prem" step="any" min="0" placeholder="120"></label><div class="w side"><button id="ce" aria-pressed="false">CE</button><button id="pe" aria-pressed="false">PE</button></div></div>
+<label class="w">Mood<select id="mood"><option value="">Select mood</option><option>Greedy</option><option>Calm &amp; Confident</option><option>Revenge</option><option>Aggressive</option></select></label>
+<label class="w">Reason<input id="setup" placeholder="Trade lene ki wajah"></label>
+<label>Lesson<textarea id="lesson" rows="5" placeholder="Aaj kya seekha"></textarea></label>
+<label>Mistake<textarea id="mistake" rows="5" placeholder="Kya galti hui"></textarea></label>
+<button id="save" class="w" disabled>Save entry</button>
+
+</div>
+<div class="g" hidden>
+<label>Buy price (₹)<input type="number" inputmode="decimal" id="cbuy" min="0" step="any"></label>
+<label>Sell price (₹)<input type="number" inputmode="decimal" id="csell" min="0" step="any"></label>
+<label>Lots<input type="number" inputmode="numeric" id="clot" min="0" placeholder="1"></label>
+<label>Lot size<input type="number" inputmode="numeric" id="csize" min="0"></label>
+<label class="w">Quantity (auto)<input id="cqty" readonly></label>
+<label hidden>Brokerage per order (₹)<input type="number" inputmode="decimal" id="cbrk" min="0" step="any" value="20"></label>
+<label class="w" hidden>Exchange<select id="cex"><option value="0.0003553">NSE (Nifty)</option><option value="0.000325">BSE (Sensex)</option></select></label>
+<div class="w" id="cout" hidden></div>
+
+</div>
+</section>
+<div class="mute" id="msg" role="status">Loading your journal…</div>
+<section data-v="history" hidden>
+<h2>History</h2>
+<div class="side"><select id="hm" aria-label="History month"></select><select id="hy" aria-label="History year"></select></div>
+<div class="mute" id="hsum" style="margin:.6rem 0"></div>
+<ul id="list"></ul>
+</section>
+</main>
+<nav><button data-t="home" aria-current="page">Home</button><button data-t="add">Add entry</button><button data-t="history">History</button></nav>
+<script>
+const $=id=>document.getElementById(id);
+let col=null,data={};
+const money=n=>(n<0?"−₹":"₹")+Math.abs(n).toLocaleString("en-IN",{maximumFractionDigits:2});
+const today=new Date();today.setMinutes(today.getMinutes()-today.getTimezoneOffset());
+$("date").value=today.toISOString().slice(0,10);
+function show(v){
+  document.querySelectorAll("[data-v]").forEach(e=>e.hidden=e.dataset.v!==v);
+  document.querySelectorAll("[data-t]").forEach(e=>e.dataset.t===v?e.setAttribute("aria-current","page"):e.removeAttribute("aria-current"));
+  scrollTo(0,0);
+}
+let editing="";
+document.querySelectorAll("[data-t]").forEach(e=>e.onclick=()=>{
+  if(editing&&e.dataset.t==="add"){editing="";$("save").textContent="Save entry";for(const k of["pnl","trades","setup","lesson","mistake"])$(k).value="";pick("");setIndex("");side(false)}
+  show(e.dataset.t);
+});
+let neg=false,armed="",mood="";
+function pick(m){mood=m;$("mood").value=m}
+$("mood").onchange=()=>{mood=$("mood").value};
+function side(n){neg=n;$("loss").setAttribute("aria-pressed",n);$("profit").setAttribute("aria-pressed",!n)}
+$("profit").onclick=()=>side(false);$("loss").onclick=()=>side(true);
+function extra(rows){
+  const now=$("date").max||new Date(today).toISOString().slice(0,10),m=now.slice(0,7),mr=rows.filter(r=>r.date.startsWith(m));
+  const total=a=>a.reduce((t,r)=>t+r.pnl,0);
+  $("month").textContent=money(total(mr));
+  $("avg").textContent=money(rows.length?total(rows)/new Set(rows.map(r=>r.date)).size:0);
+  const g=total(rows.filter(r=>r.pnl>0)),l=-total(rows.filter(r=>r.pnl<0));
+  $("pf").textContent=l?(g/l).toFixed(2):"–";
+  const Y=+$("cy").value,M=+$("cm").value,sel=Y+"-"+String(M).padStart(2,"0");
+  $("mname").textContent=new Date(Y,M-1,1).toLocaleString("en-IN",{month:"long",year:"numeric"});
+  const c=$("cal");c.textContent="";
+  const add=(t,k)=>{const e=document.createElement("span");e.textContent=t;if(k)e.className=k;c.append(e)};
+  ["S","M","T","W","T","F","S"].forEach(x=>add(x,"mute"));
+  for(let i=new Date(Y,M-1,1).getDay();i>0;i--)add("");
+  for(let n=1;n<=new Date(Y,M,0).getDate();n++){const day=rows.filter(r=>r.date===sel+"-"+String(n).padStart(2,"0")),t=total(day);add(n,day.length?"entry "+(t>0?"up":t<0?"down":""):"")}
+}
+async function remove(k){
+  try{
+    if(col)await col.doc(k).delete();
+    delete data[k];
+    if(!col)try{localStorage.setItem("journal",JSON.stringify(data))}catch(e){}
+    render();$("msg").textContent="Entry deleted.";
+  }catch(e){$("msg").textContent="Could not delete. Please try again."}
+}
+let opt="";
+function chain(){
+  $("chain").hidden=!["Nifty 50","Sensex"].includes($("index").value);
+  $("ce").setAttribute("aria-pressed",opt==="CE");$("pe").setAttribute("aria-pressed",opt==="PE");
+}
+
+
+$("ce").onclick=()=>{opt="CE";chain()};$("pe").onclick=()=>{opt="PE";chain()};
+function setIndex(v){
+  const known=[...$("index").options].some(o=>o.value===v);
+  $("index").value=known?v:"Other";$("other").value=known?"":v;$("otherbox").hidden=$("index").value!=="Other";
+  opt="";$("spot").value=$("prem").value="";chain();
+}
+$("index").onchange=()=>{opt="";$("spot").value=$("prem").value="";chain();const o=$("index").value==="Other";$("otherbox").hidden=!o;if(o)$("other").focus()};
+let cnet=null,chg=0;
+function charges(){
+  const v=id=>parseFloat($(id).value),b=v("cbuy"),s=v("csell"),q=v("clot")*v("csize"),br=v("cbrk")||0,out=$("cout");
+  out.textContent="";cnet=null;$("cqty").value=q>0?q:"";
+  if(!(b>=0&&s>=0&&q>0))return;
+  const buy=b*q,sell=s*q,turn=buy+sell,brok=br*((b>0)+(s>0)),stt=sell*0.0015,txn=turn*v("cex"),sebi=turn*0.000001,stamp=buy*0.00003,gst=(brok+txn+sebi)*0.18;
+  const total=brok+stt+txn+sebi+stamp+gst,gross=sell-buy;chg=Math.round(total*100)/100;cnet=Math.round((gross-total)*100)/100;
+  for(const [k,n] of [["Brokerage",brok],["STT",stt],["Exchange charge",txn],["SEBI fee",sebi],["Stamp duty",stamp],["GST",gst],["Total charges",total],["Gross P&L",gross],["Net P&L",cnet]]){
+    const row=document.createElement("div"),a=document.createElement("span"),c=document.createElement("b");
+    row.style.cssText="display:flex;justify-content:space-between";a.textContent=k;c.textContent=money(n);row.append(a,c);out.append(row);
+  }
+  side(cnet<0);$("pnl").value=Math.abs(cnet);
+}
+for(const id of["cbuy","csell","clot","csize","cbrk","cex"])$(id).oninput=charges;
+const LOT={"Nifty 50":65,"Nifty Bank":30,"Nifty Financial Services":60,"Nifty Midcap Select":120,"Nifty Next 50":25,"Sensex":20,"Sensex 50":75,"Bankex":30};
+$("index").addEventListener("change",()=>{const i=$("index").value;$("csize").value=LOT[i]||"";$("cex").value=["Sensex","Sensex 50","Bankex"].includes(i)?"0.000325":"0.0003553";charges()});
+$("prem").addEventListener("input",()=>{$("cbuy").value=$("prem").value;charges()});
+
+function drawTaps(list,pts,y){
+  const svg=$("chart"),n=list.length;
+  $("tip").textContent=n?"Kisi point par touch karke us trade ka P&L dekhein.":"";
+  svg.style.touchAction="pan-y";svg.onpointerdown=svg.onpointermove=null;
+  if(!n)return;
+  const dot=(x,v,w,c)=>`<path d="M${x} ${v}h.01" stroke="${c}" stroke-width="${w}" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+  svg.insertAdjacentHTML("beforeend",list.map((r,i)=>dot((i+1)/n*300,y(pts[i+1]),8,r.pnl<0?"var(--down)":"var(--up)")).join("")+'<g id="mark"></g>');
+  svg.onpointerdown=svg.onpointermove=e=>{
+    const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    const i=Math.min(n,Math.max(1,Math.round(p.x/300*n))),r=list[i-1],x=i/n*300;
+    $("mark").innerHTML=`<line x1="${x}" x2="${x}" y1="0" y2="100" stroke="var(--gold)" vector-effect="non-scaling-stroke"/>`+dot(x,y(pts[i]),14,"var(--gold)");
+    $("tip").textContent=`${new Date(r.date+"T00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"})}${r.index?", "+r.index:""}: is trade ka P&L ${money(r.pnl)}, tab tak total ${money(pts[i])}`;
+  };
+}
+for(let i=0;i<12;i++)$("cm").add(new Option(new Date(2026,i,1).toLocaleString("en-IN",{month:"long"}),i+1));
+for(let y=2020;y<=today.getUTCFullYear()+1;y++)$("cy").add(new Option(y,y));
+$("cm").value=today.getUTCMonth()+1;$("cy").value=today.getUTCFullYear();
+$("cm").onchange=$("cy").onchange=()=>render();
+$("hm").add(new Option("Select month",""));$("hy").add(new Option("Select year",""));
+for(let i=0;i<12;i++)$("hm").add(new Option(new Date(2026,i,1).toLocaleString("en-IN",{month:"long"}),String(i+1).padStart(2,"0")));
+for(let y=2020;y<=today.getUTCFullYear()+1;y++)$("hy").add(new Option(y,y));
+$("hm").onchange=$("hy").onchange=()=>render();
+function render(){
+  const rows=Object.entries(data).map(([id,v])=>({...v,id})).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
+  let sum=0;const pts=[0,...rows.map(r=>sum+=r.pnl)];
+  $("net").textContent=money(sum);$("net").className=sum<0?"down":"up";
+  const days={};rows.forEach(r=>days[r.date]=(days[r.date]||0)+r.pnl);const dv=Object.values(days),wins=dv.filter(v=>v>0).length;
+  $("stats").textContent=rows.length?`${rows.length} trades, ${dv.length} days, ${Math.round(wins/dv.length*100)}% green days, best day ${money(Math.max(...dv))}, worst day ${money(Math.min(...dv))}`:"No entries yet";
+  const lo=Math.min(...pts),hi=Math.max(...pts),y=v=>95-(v-lo)/((hi-lo)||1)*90;
+  $("chart").innerHTML=rows.length?`<line x1="0" x2="300" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/><polyline fill="none" stroke="var(--${sum<0?"down":"up"})" stroke-width="2" vector-effect="non-scaling-stroke" points="${pts.map((v,i)=>i/(pts.length-1)*300+","+y(v)).join(" ")}"/>`:"";
+  drawTaps(rows.slice(),pts,y);
+  extra(rows);
+  $("list").textContent="";
+  const hm=$("hm").value,hy=$("hy").value,shown=rows.filter(r=>hm&&hy&&r.date.slice(5,7)===hm&&r.date.slice(0,4)===hy);
+  $("hsum").textContent=shown.length?`${shown.length} trades, total ${money(shown.reduce((t,r)=>t+r.pnl,0))}`:!hm||!hy?"History dekhne ke liye month aur year chunein.":"Is mahine mein koi trade nahi hai.";
+  shown.reverse().forEach(r=>{
+    const li=document.createElement("li"),d=document.createElement("div"),a=document.createElement("b"),b=document.createElement("button");
+    const el=(t,c,v)=>{const e=document.createElement(t);e.className=c;if(v)e.textContent=v;return e};
+    const dt=new Date(r.date+"T00:00"),when=el("div","when");
+    when.append(el("strong","",String(dt.getDate())),el("span","",dt.toLocaleString("en-IN",{month:"short",year:"2-digit"})));
+    li.className="ticket "+(r.pnl<0?"l":"p");
+    const chips=el("div","chips");
+    [r.index,r.option,r.mood,r.trades&&r.trades+" trades",r.charges&&"Charges "+money(r.charges)].filter(Boolean).forEach(v=>chips.append(el("span","",v)));
+    d.className="body";d.append(chips);
+    for(const [k,v] of [["Reason",r.setup],["Lesson",r.lesson],["Mistake",r.mistake],["Note",r.note]])if(v){const p=el("p","");p.append(el("span","mute",k+": "),v);d.append(p)}
+    a.textContent=money(r.pnl);a.className=r.pnl<0?"down":"up";
+    b.textContent="Edit";b.onclick=()=>{editing=r.id;$("save").textContent="Update entry";for(const k of["date","trades","setup"])$(k).value=r[k];$("lesson").value=r.lesson||r.note||"";$("mistake").value=r.mistake||"";side(r.pnl<0);pick(r.mood||"");setIndex(r.index||"");for(const k of["cbuy","csell","clot","csize","cqty"])$(k).value="";charges();const om=(r.option||"").match(/^(.*?)(?:\s*\b(CE|PE))?(?:\s*@ ₹([\d.]+))?$/);$("spot").value=om[1]||"";opt=om[2]||"";$("prem").value=om[3]||"";chain();$("pnl").value=Math.abs(r.pnl);show("add");$("pnl").focus()};
+    const x=document.createElement("button");x.textContent=armed===r.id?"Confirm":"Delete";
+    x.onclick=()=>{if(armed===r.id){armed="";remove(r.id)}else{armed=r.id;render()}};
+    const head=el("div","head"),foot=el("div","foot");head.append(when,a);foot.append(b,x);
+    li.append(head,d,foot);$("list").append(li);
+  });
+}
+$("save").onclick=async()=>{
+  const r={date:$("date").value,pnl:(neg?-1:1)*Math.abs(parseFloat($("pnl").value)),trades:$("trades").value,setup:$("setup").value.trim(),lesson:$("lesson").value.trim(),mistake:$("mistake").value.trim(),mood,index:$("index").value==="Other"?$("other").value.trim()||"Other":$("index").value,option:$("chain").hidden?"":[$("spot").value,opt,$("prem").value&&"@ ₹"+$("prem").value].filter(Boolean).join(" ")};
+  const old=data[editing];r.charges=cnet!==null?chg:(old&&old.pnl===r.pnl&&old.charges)||"";
+  if(!r.date||!isFinite(r.pnl)){$("msg").textContent="Enter a date and a P&L amount.";return}
+  $("save").disabled=true;
+  try{
+    const id=editing||r.date+"-"+Date.now().toString(36);
+    if(col)await col.doc(id).set(r);
+    data[id]=r;editing="";$("save").textContent="Save entry";
+    if(!col)try{localStorage.setItem("journal",JSON.stringify(data))}catch(e){}
+    render();$("msg").textContent="Entry saved.";side(false);for(const k of["cbuy","csell","clot","csize","cqty"])$(k).value="";charges();pick("");setIndex("");
+    for(const k of["pnl","trades","setup","lesson","mistake"])$(k).value="";
+  }catch(e){$("msg").textContent="Could not save. Please try again."}
+  $("save").disabled=false;
+};
+(async()=>{
+  try{
+    const db=window.claude&&await claude.use("db"),user=db&&await claude.use("user");
+    if(db&&user){
+      col=db.collection("data/users/"+await user.id());
+      col.onSnapshot(s=>{data={};s.docs.forEach(d=>data[d.id]=d.data());render();$("save").disabled=false;if($("msg").textContent.startsWith("Loading"))$("msg").textContent=""},
+        ()=>{$("msg").textContent="Could not load your journal. Reopen the page to try again."});
+      return;
+    }
+    try{data=JSON.parse(localStorage.getItem("journal"))||{}}catch(e){}
+    $("msg").textContent="Entries are saved only in this browser.";
+    $("save").disabled=false;render();
+  }catch(e){$("msg").textContent="Could not load your journal. Reopen the page to try again."}
+})();
+</script>
